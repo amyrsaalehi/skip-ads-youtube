@@ -63,4 +63,16 @@ jobs:
           gh release create "${{ steps.v.outputs.tag }}" \
             yt-ad-skipper.zip \
             --title "v${{ steps.v.outputs.version }}" \
-            --generate-notes
+            --notes-file .github/RELEASE_NOTES.md
+
+      # Verify what users actually download, not what we built: a release that
+      # fails here is broken for everyone and must not stand.
+      - name: Verify the published asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ steps.v.outputs.tag }}
+        run: |
+          rm -rf /tmp/verify
+          mkdir -p /tmp/verify
+          gh release download "$TAG" -p 'yt-ad-skipper.zip' -D /tmp/verify
+          python3 tools/verify_asset.py /tmp/verify/yt-ad-skipper.zip
