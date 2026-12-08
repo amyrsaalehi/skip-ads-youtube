@@ -116,7 +116,7 @@
         for (const el of candidates) {
           const label = `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`.trim();
           if (!SKIP_LABEL.test(label)) continue;
-          if (!isVisible(el)) continue;
+          if (!isVisible(el) || !isEnabledControl(el)) continue;
           try {
             el.click();
             return true;
@@ -188,6 +188,13 @@
     return skipControlPresent();
   }
 
+  // A control that is present but disabled cannot be used, and must not be
+  // mistaken for an ad that is waiting on a click: YouTube keeps a disabled
+  // skip button around outside ads, and treating that as "ad playing" would
+  // mute ordinary content.
+  const isEnabledControl = (el) =>
+    !!el && !el.disabled && el.getAttribute('aria-disabled') !== 'true';
+
   function skipControlPresent() {
     for (const scopeSel of AD_SCOPES) {
       for (const scope of document.querySelectorAll(scopeSel)) {
@@ -195,7 +202,7 @@
         const candidates = scope.querySelectorAll('button, [role="button"], [role="link"]');
         for (const el of candidates) {
           const label = `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`.trim();
-          if (SKIP_LABEL.test(label) && isVisible(el)) return true;
+          if (SKIP_LABEL.test(label) && isVisible(el) && isEnabledControl(el)) return true;
         }
       }
     }

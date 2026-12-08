@@ -346,6 +346,26 @@ test('ignores a skip control outside an ad container', () => {
   assert.strictEqual(w.staticSkip.clicks, 0, 'hidden panel not clicked');
 });
 
+test('does not treat a disabled Skip control as an ad', () => {
+  const w = makeWorld();
+  w.skipButton.getClientRects = () => [];
+  w.staticSkip.disabled = true; // present, visible, but unusable
+  w.showStaticPanel(true);
+  w.tick();
+  assert.strictEqual(w.staticSkip.clicks, 0, 'disabled control not clicked');
+  assert.strictEqual(w.video.muted, false, 'content must not be muted');
+});
+
+test('does not treat aria-disabled Skip control as an ad', () => {
+  const w = makeWorld();
+  w.skipButton.getClientRects = () => [];
+  w.staticSkip.attrs['aria-disabled'] = 'true';
+  w.showStaticPanel(true);
+  w.tick();
+  assert.strictEqual(w.staticSkip.clicks, 0, 'aria-disabled control not clicked');
+  assert.strictEqual(w.video.muted, false, 'content must not be muted');
+});
+
 test('throttles repeat seeks to twice a second', () => {
   const w = makeWorld();
   w.skipButton.getClientRects = () => [];

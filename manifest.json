@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "YouTube Ad Skipper",
-  "version": "2.1.3",
+  "version": "2.1.4",
   "description": "Blocks YouTube ad requests at the network level and skips any ad that still plays. Automatic, with a toggle for each layer.",
   "minimum_chrome_version": "102",
   "permissions": ["storage", "declarativeNetRequest"],
