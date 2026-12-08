@@ -30,7 +30,7 @@ rejected there.
 ### From source
 
 ```bash
-git clone https://github.com/<owner>/skip-ads-youtube
+git clone https://github.com/amyrsaalehi/skip-ads-youtube
 cd skip-ads-youtube
 node tests/run.js && node tests/validate.js
 ```
