@@ -22,6 +22,17 @@ off and you keep exactly the v1 behaviour.
 4. **Load unpacked** → select the unzipped folder (the one with `manifest.json`).
 5. Open YouTube. Nothing else to do.
 
+> **“Manifest file is missing or unreadable”** means Chrome was handed the wrong
+> directory. Unzipping almost always creates a folder, so the path is one level
+> deeper than where you extracted: open the folder and confirm you can see
+> `manifest.json` in it, then select *that* folder. Selecting its parent, or the
+> `.zip` itself, produces exactly this error.
+>
+> Pick the **release asset** (`yt-ad-skipper.zip` under Releases), not the green
+> **Code → Download ZIP** button. The source archive unpacks to
+> `skip-ads-youtube-<version>/` and also contains `.github/`, `tests/` and
+> `tools/`, none of which belong in a loaded extension.
+
 Chrome refuses to install a `.crx` from outside the Web Store on Windows and
 macOS, which is why this ships as a zip to load unpacked rather than as an
 installer. It is not on the Web Store, and it will not be: ad blockers are
