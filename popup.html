@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>YouTube Ad Skipper</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="head">
+      <div class="mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="20" height="20">
+          <path d="M4 5.5v13l9-6.5-9-6.5Z" fill="currentColor" />
+          <rect x="15" y="5.5" width="2.6" height="13" rx="1.3" fill="currentColor" />
+        </svg>
+      </div>
+      <div>
+        <h1>Ad Skipper</h1>
+        <p class="sub">Runs automatically on YouTube</p>
+      </div>
+    </header>
+
+    <label class="row master">
+      <span class="row-text">
+        <span class="row-title">Enabled</span>
+        <span class="row-note">Master switch</span>
+      </span>
+      <input type="checkbox" role="switch" data-key="enabled" />
+    </label>
+
+    <div class="group" id="options">
+      <label class="row">
+        <span class="row-text">
+          <span class="row-title">Skip skippable ads</span>
+          <span class="row-note">Clicks “Skip Ad” as soon as it appears</span>
+        </span>
+        <input type="checkbox" role="switch" data-key="skipSkippable" />
+      </label>
+
+      <label class="row">
+        <span class="row-text">
+          <span class="row-title">Fast-forward unskippable</span>
+          <span class="row-note">Seeks to the end and speeds playback</span>
+        </span>
+        <input type="checkbox" role="switch" data-key="fastForward" />
+      </label>
+
+      <label class="row">
+        <span class="row-text">
+          <span class="row-title">Mute during ads</span>
+          <span class="row-note">Restores your volume after the ad</span>
+        </span>
+        <input type="checkbox" role="switch" data-key="muteAds" />
+      </label>
+
+      <label class="row">
+        <span class="row-text">
+          <span class="row-title">Hide feed ads</span>
+          <span class="row-note">Banner, sidebar and masthead slots</span>
+        </span>
+        <input type="checkbox" role="switch" data-key="hideFeedAds" />
+      </label>
+
+      <p class="section">Network</p>
+
+      <label class="row">
+        <span class="row-text">
+          <span class="row-title">Block ad requests</span>
+          <span class="row-note">Ads never load, so there is nothing to skip</span>
+        </span>
+        <input type="checkbox" role="switch" data-key="networkBlock" />
+      </label>
+
+      <label class="row" id="strict-row">
+        <span class="row-text">
+          <span class="row-title">Strict mode</span>
+          <span class="row-note">Also blocks midroll negotiation. Can break playback.</span>
+        </span>
+        <input type="checkbox" role="switch" data-key="strictBlock" />
+      </label>
+    </div>
+
+    <p class="foot">
+      Only works while a YouTube tab is open. Changes apply instantly.
+    </p>
+
+    <script src="popup.js"></script>
+  </body>
+</html>

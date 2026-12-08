@@ -1,0 +1,29 @@
+[
+  {
+    "id": 101,
+    "priority": 3,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "|https://www.youtube.com/get_midroll_info",
+      "resourceTypes": ["xmlhttprequest", "ping", "other"]
+    }
+  },
+  {
+    "id": 102,
+    "priority": 3,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "&ad_type=",
+      "resourceTypes": ["media", "xmlhttprequest", "other"]
+    }
+  },
+  {
+    "id": 103,
+    "priority": 3,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "&oad&",
+      "resourceTypes": ["media", "xmlhttprequest", "other"]
+    }
+  }
+]

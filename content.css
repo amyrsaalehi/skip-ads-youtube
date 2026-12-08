@@ -1,0 +1,24 @@
+/*
+ * Feed / masthead ad slots. Gated behind `html.ytad-hide-feed`, which the
+ * content script toggles from the popup setting, so nothing is hidden when the
+ * extension is disabled.
+ *
+ * This is cosmetic only — these are ads in the page chrome, not in the stream.
+ */
+
+html.ytad-hide-feed ytd-ad-slot-renderer,
+html.ytad-hide-feed ytd-in-feed-ad-layout-renderer,
+html.ytad-hide-feed ytd-promoted-sparkles-web-renderer,
+html.ytad-hide-feed ytd-promoted-sparkles-text-search-renderer,
+html.ytad-hide-feed ytd-display-ad-renderer,
+html.ytad-hide-feed ytd-promoted-video-renderer,
+html.ytad-hide-feed ytd-compact-promoted-video-renderer,
+html.ytad-hide-feed ytd-banner-promo-renderer,
+html.ytad-hide-feed ytd-statement-banner-renderer,
+html.ytad-hide-feed ytd-masthead #masthead-ad,
+html.ytad-hide-feed #masthead-ad,
+html.ytad-hide-feed #player-ads,
+html.ytad-hide-feed ytd-companion-slot-renderer,
+html.ytad-hide-feed .ytp-ad-overlay-container {
+  display: none !important;
+}

@@ -1,0 +1,17 @@
+# Build output
+yt-skipper.zip
+yt-ad-skipper.zip
+
+# graft code-graph cache (regenerated locally, never shipped)
+graft/
+.ignore
+
+# tooling caches
+.impeccable/
+
+# written by Chrome when the folder is loaded unpacked (compiled DNR rulesets)
+_metadata/
+
+# Editor / OS
+.DS_Store
+*.swp
