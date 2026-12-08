@@ -36,12 +36,18 @@ function el({ tag = 'div', cls = [], rects = true, disabled = false } = {}) {
     tagName: tag.toUpperCase(),
     disabled,
     clicks: 0,
+    textContent: '',
+    attrs: {},
     classList: classList(cls),
+    getAttribute(name) {
+      return Object.prototype.hasOwnProperty.call(this.attrs, name) ? this.attrs[name] : null;
+    },
     getClientRects: () => (rects ? [{ width: 1, height: 1 }] : []),
     click() {
       this.clicks += 1;
     },
     querySelector: () => null,
+    querySelectorAll: () => [],
   };
 }
 
@@ -67,6 +73,16 @@ function makeWorld(initial = {}) {
   // says the tail is available.
   video.buffered = { length: 0, start: () => 0, end: () => 0 };
 
+  // Ad-only container that may hold a static end-card panel, plus the panel's
+  // unclassed skip button. Hidden until a test shows it: a real page does not
+  // have a visible ad module while ordinary content plays.
+  const adModule = el({ cls: ['ytp-ad-module'] });
+  const staticSkip = el({ tag: 'button' });
+  staticSkip.textContent = 'Skip';
+  adModule.querySelectorAll = () => [staticSkip];
+  let panelVisible = false;
+  adModule.getClientRects = () => (panelVisible ? [{ width: 1, height: 1 }] : []);
+
   const skipButton = el({ tag: 'button' });
   const overlayClose = el({ tag: 'button' });
 
@@ -81,6 +97,12 @@ function makeWorld(initial = {}) {
     '.ytp-ad-overlay-close-container': [],
     '.ytp-ad-overlay-close-button-icon': [],
     '.ytp-ad-overlay-slot button[aria-label]': [],
+    // Ad scopes used by label matching.
+    '.ytp-ad-module': [adModule],
+    '.ytp-ad-player-overlay': [],
+    '.ytp-ad-skip-button-slot': [],
+    '.ytp-ad-skip-button-container': [],
+    '.ytp-ad-overlay-container': [],
   };
 
   player.querySelector = (sel) => (sel === 'video.html5-main-video' ? video : null);
@@ -156,6 +178,11 @@ function makeWorld(initial = {}) {
     advance: (ms) => {
       clock.now += ms;
     },
+    /** Show or hide the static ad end-card panel. */
+    showStaticPanel: (visible = true) => {
+      panelVisible = visible;
+    },
+    staticSkip,
     startAd(duration = 10) {
       player.classList.add('ad-showing');
       video.duration = duration;
@@ -290,6 +317,26 @@ test('does not seek a live stream (infinite duration)', () => {
   w.video.duration = Infinity;
   w.tick();
   assert.strictEqual(w.video.currentTime, 2, 'no seek');
+});
+
+test('clicks the unclassed Skip button on a static ad end-card', () => {
+  const w = makeWorld();
+  w.skipButton.getClientRects = () => [];
+  w.showStaticPanel(true);
+  w.tick();
+  assert.strictEqual(w.staticSkip.clicks, 1, 'label-matched skip clicked');
+  assert.strictEqual(w.video.muted, true, 'treated as an ad, so muted');
+});
+
+test('ignores a skip control outside an ad container', () => {
+  const w = makeWorld();
+  w.skipButton.getClientRects = () => [];
+  const stray = el({ tag: 'button' });
+  stray.textContent = 'Skip';
+  // Not registered in any ad scope, so the label matcher must never see it.
+  w.tick();
+  assert.strictEqual(stray.clicks, 0);
+  assert.strictEqual(w.staticSkip.clicks, 0, 'hidden panel not clicked');
 });
 
 test('throttles repeat seeks to twice a second', () => {

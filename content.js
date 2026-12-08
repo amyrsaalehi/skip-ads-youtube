@@ -51,6 +51,19 @@
 
   const MAX_RATE = 16;
 
+  // Containers that only ever exist during an ad. A "Skip" control is only
+  // trusted inside one of these, so a future content button can never be
+  // clicked by mistake.
+  const AD_SCOPES = [
+    '.ytp-ad-module',
+    '.ytp-ad-player-overlay',
+    '.ytp-ad-skip-button-slot',
+    '.ytp-ad-skip-button-container',
+    '.ytp-ad-overlay-container',
+  ];
+
+  const SKIP_LABEL = /^\s*skip(?:\s+(?:ad|ads|advertisement|the\s+ad))?\s*$/i;
+
   // ---------------------------------------------------------------- state
 
   let adActive = false;
@@ -89,6 +102,30 @@
     return cs.visibility !== 'hidden' && cs.display !== 'none' && cs.opacity !== '0';
   };
 
+  // Static ad panels (logo + countdown + Skip) do not always use the known
+  // class names, and sometimes keep rendering after the player has dropped
+  // ad-showing. Match the accessible label instead, but only inside an ad-only
+  // container.
+  const clickByLabel = () => {
+    for (const scopeSel of AD_SCOPES) {
+      for (const scope of document.querySelectorAll(scopeSel)) {
+        const candidates = scope.querySelectorAll('button, [role="button"], [role="link"]');
+        for (const el of candidates) {
+          const label = `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`.trim();
+          if (!SKIP_LABEL.test(label)) continue;
+          if (!isVisible(el)) continue;
+          try {
+            el.click();
+            return true;
+          } catch {
+            /* detached node */
+          }
+        }
+      }
+    }
+    return false;
+  };
+
   const clickFirst = (selectors) => {
     for (const sel of selectors) {
       const nodes = document.querySelectorAll(sel);
@@ -117,11 +154,33 @@
     }
 
     // Fallback for builds where the class lags behind the overlay.
-    return (
+    if (
       isVisible(p.querySelector('.ytp-ad-player-overlay .ytp-ad-badge')) ||
       isVisible(p.querySelector('.ytp-ad-preview-container')) ||
       isVisible(p.querySelector('.ytp-ad-skip-button-slot'))
-    );
+    ) {
+      return true;
+    }
+
+    // Last resort: a rendered "Skip" control inside an ad-only container means
+    // an ad is waiting on a click, even if no class says so. Without this the
+    // static end-card panel is never touched, because with no ad class the
+    // driver would otherwise consider the ad over and stop.
+    return skipControlPresent();
+  }
+
+  function skipControlPresent() {
+    for (const scopeSel of AD_SCOPES) {
+      for (const scope of document.querySelectorAll(scopeSel)) {
+        if (!isVisible(scope)) continue;
+        const candidates = scope.querySelectorAll('button, [role="button"], [role="link"]');
+        for (const el of candidates) {
+          const label = `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`.trim();
+          if (SKIP_LABEL.test(label) && isVisible(el)) return true;
+        }
+      }
+    }
+    return false;
   }
 
   // ---------------------------------------------------------------- actions
@@ -212,7 +271,9 @@
     // Re-assert mute every tick: ads force their own audio back on.
     applyMute();
 
-    if (cfg.skipSkippable) clickFirst(SKIP_SELECTORS);
+    if (cfg.skipSkippable) {
+      if (!clickFirst(SKIP_SELECTORS)) clickByLabel();
+    }
 
     clickFirst(CLOSE_SELECTORS); // overlay ads
 

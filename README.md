@@ -93,6 +93,11 @@ Design notes worth knowing:
   regression, not a tuning choice.
 - No rule may match `main_frame`; the validator enforces it.
 - The DOM engine acts on the same tick it detects the ad, not the next one.
+- Static ad end-cards (logo + countdown + Skip) sometimes render with no known
+  class and after the player has dropped `ad-showing`, so a visible "Skip"
+  control inside an ad-only container counts as an ad in its own right, and is
+  clicked by accessible label. The label match is scoped to those containers —
+  a "Skip" anywhere else on the page is never touched.
 - Unskippable ads are fast-forwarded **by playback rate first**, not by seeking.
   Seeking to the end forces the player to fetch a byte range it may not have,
   which is what produces a multi-second spinner; playing a 20 s ad at 16× costs
