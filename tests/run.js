@@ -104,7 +104,6 @@ function makeWorld(initial = {}) {
     '.ytp-ad-skip-button-container': [],
     '.ytp-ad-overlay-container': [],
   };
-
   player.querySelector = (sel) => (sel === 'video.html5-main-video' ? video : null);
 
   const timers = [];
@@ -317,6 +316,14 @@ test('does not seek a live stream (infinite duration)', () => {
   w.video.duration = Infinity;
   w.tick();
   assert.strictEqual(w.video.currentTime, 2, 'no seek');
+});
+
+test('clicks a skip button that is mounted but not yet painted', () => {
+  const w = makeWorld();
+  w.skipButton.getClientRects = () => []; // in DOM, zero layout box
+  w.startAd(15);
+  w.tick();
+  assert.strictEqual(w.skipButton.clicks, 1, 'clicked while unpainted');
 });
 
 test('clicks the unclassed Skip button on a static ad end-card', () => {

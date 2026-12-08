@@ -109,6 +109,9 @@
   const clickByLabel = () => {
     for (const scopeSel of AD_SCOPES) {
       for (const scope of document.querySelectorAll(scopeSel)) {
+        // A hidden container means no ad panel is on screen; its buttons are
+        // leftovers from a previous ad.
+        if (!isVisible(scope)) continue;
         const candidates = scope.querySelectorAll('button, [role="button"], [role="link"]');
         for (const el of candidates) {
           const label = `${el.getAttribute('aria-label') || ''} ${el.textContent || ''}`.trim();
@@ -126,17 +129,33 @@
     return false;
   };
 
-  const clickFirst = (selectors) => {
+  // Clicking a skip control that exists but has not painted yet is safe: an ad
+  // skip button is inert until it is enabled, and only an ad renders one. This
+  // removes the race between "button mounted" and "button has a layout box".
+  const clickFirst = (selectors, { allowHidden = false } = {}) => {
+    let unpainted = null;
     for (const sel of selectors) {
       const nodes = document.querySelectorAll(sel);
       for (const el of nodes) {
-        if (!isVisible(el)) continue;
-        try {
-          el.click();
-          return true;
-        } catch {
-          /* detached node — try the next candidate */
+        if (el.disabled) continue;
+        if (isVisible(el)) {
+          try {
+            el.click();
+            return true;
+          } catch {
+            /* detached node — try the next candidate */
+          }
+        } else if (allowHidden && !unpainted) {
+          unpainted = el;
         }
+      }
+    }
+    if (unpainted) {
+      try {
+        unpainted.click();
+        return true;
+      } catch {
+        /* ignore */
       }
     }
     return false;
@@ -272,7 +291,9 @@
     applyMute();
 
     if (cfg.skipSkippable) {
-      if (!clickFirst(SKIP_SELECTORS)) clickByLabel();
+      // Only a painted button here: the unpainted fallback is reserved for a
+      // confirmed ad, so an inert button cannot be clicked on a content page.
+      if (!clickFirst(SKIP_SELECTORS) && !clickByLabel()) clickFirst(SKIP_SELECTORS, { allowHidden: true });
     }
 
     clickFirst(CLOSE_SELECTORS); // overlay ads
@@ -416,15 +437,25 @@
     });
   }
 
+  // The video element fires these several times a second, far more promptly
+  // than polling and without cost when nothing is playing.
+  function watchMediaEvents() {
+    for (const type of ['timeupdate', 'durationchange', 'loadedmetadata', 'play']) {
+      document.addEventListener(type, schedule, true);
+    }
+  }
+
   function boot() {
     applyFeedFilter();
     readSettings();
     watchSettings();
     watchUserAudio();
+    watchMediaEvents();
     startObserver();
 
-    // Safety net: catches missed mutations and background-tab playback.
-    setInterval(tick, 400);
+    // Safety net only: covers missed mutations and ads in a background tab,
+    // where neither rAF nor media events are delivered.
+    setInterval(tick, 150);
     schedule();
 
     // SPA navigation recreates the player; reset state instead of carrying
